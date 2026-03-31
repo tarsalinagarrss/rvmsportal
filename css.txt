@@ -1,0 +1,211 @@
+/* style.css - Clean & Responsive Design */
+
+:root {
+    --primary-color: #f37021; /* Saffron/Bhagwa accent color */
+    --primary-hover: #d65d18;
+    --bg-color: #f4f7f6;
+    --text-color: #333;
+    --border-color: #ccc;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.registration-container {
+    background: #fff;
+    width: 100%;
+    max-width: 650px;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-top: 5px solid var(--primary-color);
+}
+
+/* Header Styles */
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.header h2 {
+    color: var(--primary-color);
+    font-size: 24px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.header h3 {
+    font-size: 16px;
+    color: #666;
+    font-weight: 500;
+}
+
+/* Role Selection Step */
+.role-section {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.role-section h4 {
+    margin-bottom: 20px;
+    color: #444;
+    font-size: 18px;
+}
+
+.role-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.role-btn {
+    padding: 12px 25px;
+    background-color: #fff;
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 130px;
+}
+
+.role-btn:hover {
+    background-color: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(243, 112, 33, 0.3);
+}
+
+/* Form Layout & Inputs */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.half-width {
+    flex: 1;
+    min-width: 48%;
+}
+
+.third-width {
+    flex: 1;
+    min-width: 30%;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #444;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="date"],
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    color: #333;
+    background-color: #fafafa;
+    transition: all 0.3s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.15);
+}
+
+textarea {
+    resize: vertical;
+}
+
+/* Buttons */
+.submit-btn, .back-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background 0.3s ease;
+}
+
+.submit-btn {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.submit-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.back-btn {
+    background-color: #e0e0e0;
+    color: #333;
+    margin-top: 10px;
+}
+
+.back-btn:hover {
+    background-color: #d5d5d5;
+}
+
+/* Message Box */
+.message-box {
+    margin-top: 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+    .half-width, .third-width {
+        width: 100%;
+        min-width: 100%;
+    }
+    .role-buttons {
+        flex-direction: column;
+    }
+    .role-btn {
+        width: 100%;
+    }
+}

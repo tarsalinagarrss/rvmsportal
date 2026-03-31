@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RVMS - Registration Portal</title>
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+    <style>
+        /* PREMIUM ENTERPRISE COLOR PALETTE & SMOOTH SCROLLING */
+        html { scroll-behavior: smooth; }
+        
+        :root { 
+            --primary-color: #d97706; 
+            --primary-hover: #b45309; 
+            --bg-color: #f1f5f9; 
+            --text-color: #0f172a; 
+            --border-color: #cbd5e1; 
+            --danger: #dc2626; 
+            --danger-hover: #b91c1c;
+            --info: #2563eb;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-transform: uppercase; }
+        body { background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; min-height: 100vh; padding: 20px; font-size: 14px; -webkit-font-smoothing: antialiased; }
+        
+        /* CUSTOM SCROLLBAR FOR ENTIRE PAGE */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; }
+        .registration-container { background: #fff; width: 100%; max-width: 1000px; padding: 45px; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.06); border-top: 6px solid var(--primary-color); transition: all 0.3s ease; margin-bottom: 20px; will-change: transform, opacity;}
+        
+        /* HEADER STYLES */
+        .header { text-align: center; margin-bottom: 35px; padding-bottom: 25px; border-bottom: 1px solid #e2e8f0; } 
+        .header h2 { color: var(--text-color); font-size: 26px; margin-bottom: 5px; font-weight: 900; letter-spacing: 1.5px; cursor: pointer; user-select: none; } 
+        .header h3 { font-size: 13px; color: var(--primary-color); font-weight: 900; letter-spacing: 2px; margin-bottom: 15px;}
+        .varg-badge { background: #fff7f2; color: #b45309; font-weight: 800; display: inline-block; padding: 8px 20px; border-radius: 6px; border: 1px solid #fed7aa; letter-spacing: 0.5px; font-size: 14px;}
+        
+        .closed-banner { display:none; text-align: center; padding: 40px 20px; background: #fef2f2; border: 2px dashed var(--danger); border-radius: 8px; margin-top: 20px; } .closed-banner h3 { color: var(--danger); font-size: 22px; margin-bottom: 10px; font-weight: 900;}
+        
+        /* ROLE SELECTION */
+        .role-section { text-align: center; padding: 10px 0 20px 0; } 
+        .role-section h4 { color: #475569; margin-bottom: 25px; font-size: 14px; font-weight: 800; letter-spacing: 1px;}
+        .role-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; } 
+        .role-btn { padding: 18px 35px; background-color: #fff; color: var(--primary-color); border: 2px solid var(--primary-color); border-radius: 8px; font-size: 15px; font-weight: 900; cursor: pointer; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); min-width: 180px; box-shadow: 0 4px 6px rgba(217, 119, 6, 0.05); letter-spacing: 1px; will-change: transform;} 
+        .role-btn:hover { background-color: var(--primary-color); color: #fff; box-shadow: 0 8px 20px rgba(217, 119, 6, 0.2); transform: translateY(-3px);}
+        
+        .active-form-title { text-align: center; background: #f1f5f9; color: #334155; padding: 16px; border-radius: 8px; margin-bottom: 30px; border-left: 4px solid var(--primary-color); font-weight: 900; letter-spacing: 1px; font-size: 15px;}
+
+        /* LAYOUT & FORMS */
+        .split-layout { display: flex; gap: 40px; } .form-section { flex: 1.2; } 
+        .scanner-section { flex: 0.8; display: flex; flex-direction: column; align-items: center; background: #f8fafc; padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); justify-content: flex-start;}
+
+        .form-group { margin-bottom: 22px; width: 100%; } .form-row { display: flex; gap: 20px; flex-wrap: wrap; } .half-width { flex: 1; min-width: 45%; } .third-width { flex: 1; min-width: 30%; }
+        
+        label { display: block; margin-bottom: 8px; font-weight: 900; font-size: 11px; color: #475569; letter-spacing: 0.5px;} 
+        
+        /* PREMIUM INPUTS & DROPDOWNS */
+        input[type="text"], input[type="tel"], input[type="date"], input[type="number"], select, textarea { 
+            width: 100%; padding: 15px 16px; border: 2px solid var(--border-color); border-radius: 8px; 
+            font-size: 14px; background-color: #fff; outline: none; transition: 0.3s ease; 
+            font-weight: bold; color: var(--text-color); box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+        } 
+        input:focus, select:focus, textarea:focus { border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.1); }
+        
+        /* ADVANCED DROPDOWN STYLING */
+        select {
+            appearance: none; -webkit-appearance: none; -moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23d97706%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat; background-position: right 15px center; background-size: 16px; 
+            padding-right: 45px !important; cursor: pointer;
+        }
+        select option { padding: 10px; font-weight: bold; }
+        
+        /* PREMIUM BUTTONS */
+        .submit-btn, .back-btn, .danger-btn { width: 100%; padding: 18px; border: none; border-radius: 8px; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 15px; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); letter-spacing: 1px; will-change: transform;} 
+        .submit-btn { background-color: var(--primary-color); color: white; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.2);} 
+        .submit-btn:hover:not(:disabled) { background-color: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(217, 119, 6, 0.3);} 
+        .submit-btn:disabled { background-color: #cbd5e1; box-shadow: none; cursor: not-allowed; color: #64748b;} 
+        .back-btn { background-color: #e2e8f0; color: #334155; margin-top: 12px; } 
+        .back-btn:hover { background-color: #cbd5e1; }
+        .danger-btn { background-color: var(--danger); color: white; box-shadow: 0 4px 15px rgba(220, 38, 38, 0.2); }
+        .danger-btn:hover { background-color: var(--danger-hover); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(220, 38, 38, 0.35); }
+
+        /* SCANNER UI */
+        .scanner-header-wrapper { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;}
+        .video-container { width: 100%; aspect-ratio: 3/4; background: #000; position: relative; border-radius: 12px; overflow: hidden; border: 4px solid #1e293b; box-shadow: 0 15px 30px rgba(0,0,0,0.15);} #liveVideo, #capturedCanvas { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; transform: scaleX(-1); } #capturedCanvas { z-index: 5; display: none; }
+        .scan-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; z-index: 10; pointer-events: none;} .face-guide { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 65%; height: 60%; border: 3px dashed rgba(255, 255, 255, 0.6); border-radius: 50%; box-shadow: 0 0 0 1000px rgba(0,0,0,0.7); transition: 0.3s; } .face-guide.active { border-color: #10b981; border-style: solid; background-color: rgba(16, 185, 129, 0.15); box-shadow: 0 0 0 1000px rgba(0,0,0,0.5); }
+        .scan-btn { background-color: transparent; border: 2px solid var(--primary-color); color: var(--primary-color); width: 100%; padding: 16px; border-radius: 8px; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 20px; transition: 0.3s; letter-spacing: 1px;} .scan-btn:hover { background-color: var(--primary-color); color: white; }
+        .capture-btn { background-color: var(--info); color: white; border: none; padding: 16px; border-radius: 8px; font-weight: 900; width: 100%; margin-top: 20px; cursor: pointer; display: none; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3); font-size: 14px; transition: 0.3s; letter-spacing: 1px;} .capture-btn:hover { background-color: #1d4ed8; transform: translateY(-2px);}
+        .status-text { margin-top: 15px; font-size: 12px; font-weight: 900; color: #64748b; text-align: center; letter-spacing: 1px; padding: 14px; background: #fff; border-radius: 8px; width: 100%; border: 1px solid var(--border-color); transition: 0.3s;} .action-alert { animation: pulseAction 1s infinite; color: white; background: var(--info); border-color: var(--info);} @keyframes pulseAction { 0% { opacity: 1; } 50% { opacity: 0.8; } 100% { opacity: 1; } }
+
+        /* PREVIEW CONTAINER */
+        #previewContainer { display: none; width: 100%; max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid var(--border-color); padding: 40px; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.06); animation: slideUp 0.4s ease;} @keyframes slideUp { from { opacity: 0; transform: translateY(20px);} to { opacity: 1; transform: translateY(0);} } .preview-header { text-align: center; border-bottom: 2px dashed #e2e8f0; padding-bottom: 20px; margin-bottom: 30px; } .preview-header h2 { color: var(--text-color); font-size: 24px; font-weight: 900; letter-spacing: 1px; } .preview-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; } .preview-photo { text-align: center; } .preview-photo img { width: 100%; max-width: 220px; aspect-ratio: 3/4; object-fit: cover; border-radius: 12px; border: 4px solid #f1f5f9; box-shadow: 0 10px 25px rgba(0,0,0,0.1);} .preview-details table { width: 100%; border-collapse: collapse; } .preview-details th, .preview-details td { padding: 15px; text-align: left; border-bottom: 1px solid #f1f5f9; font-size: 14px; } .preview-details th { width: 35%; color: #64748b; font-weight: 900; } .preview-details td { font-weight: 900; color: #0f172a; } .preview-actions { display: flex; gap: 15px; margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 25px;}
+
+        /* SMOOTH POPUP MODALS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); display: none; justify-content: center; align-items: center; z-index: 9999; backdrop-filter: blur(5px); padding: 20px; animation: fadeIn 0.3s ease;} 
+        .modal-content { 
+            background: #fff; padding: 40px 30px; border-radius: 12px; text-align: center; 
+            max-width: 450px; width: 100%; box-shadow: 0 25px 50px rgba(0,0,0,0.3); position: relative;
+            /* SMOOTH SCROLLING FIX FOR MODALS */
+            max-height: 85dvh; 
+            overflow-y: auto; 
+            -webkit-overflow-scrolling: touch; 
+            overscroll-behavior: contain;
+        } 
+        
+        .modal-title { font-size: 22px; font-weight: 900; margin-bottom: 15px; color: #0f172a; letter-spacing: 1px;} 
+        .modal-message { font-size: 14px; color: #475569; margin-bottom: 30px; line-height: 1.6; font-weight: 700;} 
+        .modal-close-btn { background: var(--primary-color); color: white; border: none; padding: 15px 30px; border-radius: 8px; cursor: pointer; font-weight: 900; width: 100%; letter-spacing: 1px; font-size: 14px; transition: 0.3s;} .modal-close-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        .success-animation { margin: 0 auto 20px auto; display: none; width: 80px; height: 80px; } .checkmark { width: 80px; height: 80px; border-radius: 50%; display: block; stroke-width: 2; stroke: #10b981; stroke-miterlimit: 10; box-shadow: inset 0px 0px 0px #10b981; animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both; } .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2; stroke-miterlimit: 10; stroke: #10b981; fill: none; animation: stroke .6s cubic-bezier(0.65, 0, 0.45, 1) forwards; } .checkmark__check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; stroke: #fff; stroke-width: 3; fill: none; animation: stroke .3s cubic-bezier(0.65, 0, 0.45, 1) .8s forwards; } @keyframes stroke { 100% { stroke-dashoffset: 0; } } @keyframes scale { 0%, 100% { transform: none; } 50% { transform: scale3d(1.1, 1.1, 1); } } @keyframes fill { 100% { box-shadow: inset 0px 0px 0px 50px #10b981; } } .error-icon { font-size: 65px; display: none; margin-bottom: 15px;} .unique-id-highlight { background: #f8fafc; color: var(--info); padding: 12px; border-radius: 8px; font-weight: 900; font-size: 22px; display: inline-block; margin-top: 15px; border: 2px dashed #94a3b8; letter-spacing: 2px;}
+        
+        .dynamic-pdf-btn { display: none; background: var(--info); color: white; border: none; padding: 15px 30px; border-radius: 8px; cursor: pointer; font-weight: 900; width: 100%; letter-spacing: 1px; font-size: 14px; margin-bottom: 15px; transition: 0.3s; text-decoration: none;} .dynamic-pdf-btn:hover { background: #1d4ed8; transform: translateY(-2px);}
+
+        /* 🔥 GUIDELINES MODAL CSS */
+        .guideline-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; }
+        .guideline-card { border-radius: 8px; padding: 20px; text-align: center; }
+        .guideline-good { border: 2px solid #10b981; background: #ecfdf5; }
+        .guideline-bad { border: 2px solid var(--danger); background: #fef2f2; }
+        .guideline-img { width: 120px; height: 120px; margin: 0 auto 15px auto; object-fit: contain; background: #fff; border-radius: 8px; padding: 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);}
+        .guideline-list { text-align: left; font-size: 13px; font-weight: 800; padding-left: 20px; margin-top: 10px; text-transform: none; line-height: 1.6;}
+        .guideline-good .guideline-list { color: #065f46; }
+        .guideline-bad .guideline-list { color: #991b1b; }
+
+        /* 🔥 DELETE PANEL CSS */
+        .tab-container { display: flex; background: #f1f5f9; border-radius: 8px; padding: 5px; margin-bottom: 25px; border: 1px solid var(--border-color);}
+        .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; font-size: 13px; font-weight: 900; color: #64748b; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+        .tab-btn.active { background: #fff; color: var(--danger); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .delete-form-section { display: none; text-align: left; }
+        .delete-form-section.active { display: block; animation: fadeIn 0.3s ease; }
+        .delete-trigger-container { text-align: center; margin: 30px 0; }
+        .delete-trigger-btn { background: transparent; border: 2px solid #cbd5e1; color: #64748b; padding: 14px 35px; border-radius: 8px; font-weight: 900; font-size: 13px; cursor: pointer; transition: 0.3s; letter-spacing: 1px; }
+        .delete-trigger-btn:hover { background: #fef2f2; border-color: var(--danger); color: var(--danger); transform: translateY(-2px); }
+        
+        /* CONFIRM DELETE CARD */
+        .delete-user-card { background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; margin-bottom: 20px; text-align: center; }
+        .delete-user-photo { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .delete-user-name { font-size: 18px; font-weight: 900; color: #0f172a; margin-bottom: 5px; }
+        .delete-user-info { font-size: 13px; color: #64748b; font-weight: 800; margin-bottom: 4px; }
+
+        /* PARIPATRA UI */
+        .paripatra-box { width: 100%; max-width: 1000px; background: linear-gradient(135deg, #ffffff, #f8fafc); border: 1px solid #cbd5e1; border-radius: 12px; padding: 40px 30px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.04); display: none; animation: fadeIn 0.5s ease; margin-bottom: 20px; position: relative; overflow: hidden;}
+        .paripatra-box::before { content: "📄"; position: absolute; font-size: 150px; opacity: 0.03; right: -20px; top: -20px; transform: rotate(15deg);}
+        .paripatra-box h3 { color: var(--text-color); font-size: 22px; margin-bottom: 10px; font-weight: 900; letter-spacing: 1px;}
+        .paripatra-btn { display: inline-block; background: var(--primary-color); color: white; padding: 16px 40px; border-radius: 8px; text-decoration: none; font-weight: 900; font-size: 14px; transition: 0.3s; box-shadow: 0 6px 20px rgba(217, 119, 6, 0.2); border: 2px solid transparent; letter-spacing: 1px;}
+        .paripatra-btn:hover { background: transparent; color: var(--primary-color); border-color: var(--primary-color); box-shadow: none; transform: translateY(-2px);}
+        #visualPreview { margin-bottom: 25px; display: none; }
+
+        /* HIDDEN ADMIN MODAL */
+        #hiddenAdminModal .modal-content { max-width: 400px; background: #0f172a; color: white;}
+        #hiddenAdminModal h2 { color: var(--primary-color); margin-bottom: 20px;}
+        #hiddenAdminModal input { background: #1e293b; border: 2px solid #334155; color: white; text-align: left; padding: 15px; border-radius: 8px; width: 100%; outline: none; margin-bottom: 20px; font-weight: bold;}
+        #hiddenAdminModal input[type="password"] { text-align: center; letter-spacing: 8px; font-size: 20px; }
+        #hiddenAdminModal input:focus { border-color: var(--primary-color); }
+        .admin-action-btn { background: var(--primary-color); color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;}
+        .admin-action-btn:hover { background: var(--primary-hover); }
+
+        .footer { text-align: center; padding: 25px; font-size: 11px; color: #94a3b8; font-weight: 900; width: 100%; text-transform: uppercase; letter-spacing: 2px; margin-top: auto;}
+
+        /* 🔥 SMOOTH MOBILE OPTIMIZATIONS (PREMIUM) */
+        @media (max-width: 768px) { 
+            body { padding: 10px; background-color: #fff;} 
+            .registration-container { padding: 25px 20px; border-radius: 0; box-shadow: none; border-top: none; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px;} 
+            .header h2 { font-size: 22px; }
+            .varg-badge { padding: 6px 15px; font-size: 12px; }
+            .split-layout { flex-direction: column; gap: 25px; } 
+            .form-row { flex-direction: column; gap: 0; } 
+            .half-width, .third-width { width: 100%; min-width: 100%; } 
+            .role-buttons { flex-direction: column; gap: 15px; }
+            .role-btn { width: 100%; margin: 0; padding: 18px; font-size: 16px;} 
+            .scanner-section { padding: 20px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px;}
+            .video-container { max-width: 100%; aspect-ratio: 3/4; border-width: 3px; border-radius: 12px;}
+            .preview-grid { grid-template-columns: 1fr; gap: 25px; } 
+            .preview-photo img { max-width: 180px; margin: 0 auto; display: block;} 
+            .preview-actions { flex-direction: column; gap: 15px; } 
+            .submit-btn, .back-btn, .danger-btn, .scan-btn, .capture-btn { padding: 18px; font-size: 15px; } 
+            input[type="text"], input[type="tel"], input[type="date"], input[type="number"], select, textarea { padding: 16px 15px; font-size: 15px;}
+            
+            /* Enhanced mobile modal scrolling */
+            .modal-content { padding: 30px 20px; width: 95%; border-radius: 12px; max-height: 85dvh; }
+            .paripatra-box { padding: 30px 20px; border-radius: 12px;} 
+            .paripatra-btn { width: 100%; padding: 18px; }
+            .guideline-grid { grid-template-columns: 1fr; gap: 15px;} 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        
+        <div id="popupModal" class="modal-overlay">
+            <div id="modalBox" class="modal-content">
+                <div class="success-animation" id="animSuccess">
+                    <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>
+                </div>
+                <div id="animError" class="error-icon">❌</div>
+                <h3 id="modalTitle" class="modal-title">NOTICE</h3>
+                <p id="modalMessage" class="modal-message">Message goes here.</p>
+                
+                <a href="#" target="_blank" id="dynamicViewPdfBtn" class="dynamic-pdf-btn">📄 VIEW CAMP PARIPATRA</a>
+                <button id="closeModalBtn" class="modal-close-btn">OK, UNDERSTOOD</button>
+                
+                <button id="viewGuidelinesBtn" class="back-btn" style="display:none; font-weight:900; background:#f8fafc; color:var(--info); border:2px solid var(--info);" onclick="openGuidelinesModal()">📖 READ SCANNING GUIDELINES</button>
+            </div>
+        </div>
+
+        <div id="guidelinesModal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 700px; text-align: left;">
+                <span style="float:right; cursor:pointer; font-size:28px; color: #64748b; line-height: 1;" onclick="closeGuidelinesModal()">&times;</span>
+                <h2 style="color: var(--primary-color); text-align: center; margin-bottom: 25px; font-weight: 900; letter-spacing: 1px; margin-top: 10px;">📸 HOW TO REGISTER CORRECTLY</h2>
+                
+                <div class="guideline-grid">
+                    <div class="guideline-card guideline-good">
+                        <img src="https://placehold.co/200x200/ecfdf5/10b981?text=Face+Aligned\n%2B\nGood+Lighting" class="guideline-img" alt="Good Face Scan">
+                        <h4 style="color: #10b981; font-weight: 900; letter-spacing: 1px;">✅ DO'S (CORRECT)</h4>
+                        <ul class="guideline-list">
+                            <li>Keep phone at eye level.</li>
+                            <li>Ensure your face is well lit (light in front of you).</li>
+                            <li>Keep your eyes wide open.</li>
+                            <li>Smile gently when prompted by AI.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="guideline-card guideline-bad">
+                        <img src="https://placehold.co/200x200/fef2f2/dc2626?text=Dark/Hidden\n%2B\nLooking+Away" class="guideline-img" alt="Bad Face Scan">
+                        <h4 style="color: var(--danger); font-weight: 900; letter-spacing: 1px;">❌ DON'TS (INCORRECT)</h4>
+                        <ul class="guideline-list">
+                            <li>Do NOT wear sunglasses or face masks.</li>
+                            <li>Do NOT stand with light directly behind you (dark face).</li>
+                            <li>Do NOT look down or turn your head.</li>
+                            <li>Ensure no other person is in the frame.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="padding: 20px; background: #f8fafc; border-radius: 8px; border-left: 4px solid var(--info);">
+                    <h4 style="margin-bottom: 10px; color: #0f172a; font-weight: 900;">📝 FORM FILLING INSTRUCTIONS</h4>
+                    <ul style="font-size: 13px; font-weight: 800; color: #475569; padding-left: 20px; line-height: 1.8; text-transform: none;">
+                        <li>All fields marked with a star (<span style="color:red">*</span>) are strictly mandatory.</li>
+                        <li>Mobile Number must be exactly <b>10 digits</b> (No +91 needed).</li>
+                        <li>Ensure you select your correct <b>Vasti</b> and <b>Shakha</b> from the dropdown list.</li>
+                        <li>Review the preview screen carefully before clicking <i>"Confirm & Final Submit"</i>.</li>
+                    </ul>
+                </div>
+                
+                <button class="submit-btn" style="margin-top: 25px;" onclick="closeGuidelinesModal()">GOT IT, LET'S PROCEED</button>
+            </div>
+        </div>
+
+        <div id="deleteSearchModal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 420px;">
+                <span style="position:absolute; right:15px; top:10px; cursor:pointer; color:#64748b; font-size:24px;" onclick="closeDeleteModals()">&times;</span>
+                <h2 style="color: var(--danger); margin-bottom: 20px; letter-spacing: 1px;">🗑️ LOCATE RECORD</h2>
+                
+                <div class="tab-container">
+                    <button class="tab-btn active" onclick="switchDeleteTab('regNoTab')">BY REG. NO</button>
+                    <button class="tab-btn" onclick="switchDeleteTab('detailsTab')">BY DETAILS</button>
+                </div>
+
+                <div id="regNoTab" class="delete-form-section active">
+                    <div class="form-group"><label>REGISTRATION NO *</label><input type="text" id="delRegNo" placeholder="E.g. RSS-SHI-1234"></div>
+                    <div class="form-group"><label>BIRTH YEAR (YYYY) *</label><input type="number" id="delBirthYear" placeholder="E.g. 1995"></div>
+                </div>
+
+                <div id="detailsTab" class="delete-form-section">
+                    <div class="form-group"><label>FULL NAME *</label><input type="text" id="delName" placeholder="As per registration"></div>
+                    <div class="form-group"><label>MOBILE NUMBER *</label><input type="tel" id="delMobile" placeholder="10 Digits"></div>
+                    <div class="form-group"><label>DATE OF BIRTH *</label><input type="date" id="delDob"></div>
+                </div>
+
+                <button id="searchDeleteBtn" class="danger-btn">🔍 SEARCH DATABASE</button>
+                <button class="back-btn" onclick="closeDeleteModals()">CANCEL</button>
+            </div>
+        </div>
+
+        <div id="confirmDeleteModal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 400px;">
+                <h2 style="color: var(--danger); margin-bottom: 10px;">⚠️ CONFIRM DELETION</h2>
+                <p style="font-size: 13px; color: #475569; margin-bottom: 20px; font-weight: 800;">Please verify your details before deleting. This action cannot be undone.</p>
+                
+                <div class="delete-user-card">
+                    <img id="delConfirmPhoto" class="delete-user-photo" src="">
+                    <div id="delConfirmName" class="delete-user-name">NAME</div>
+                    <div id="delConfirmRegNo" class="delete-user-info">ID: RSS-XXX-0000</div>
+                    <div id="delConfirmRole" class="delete-user-info">ROLE: Shikshak</div>
+                    <div id="delConfirmLocation" class="delete-user-info">SHAKHA: Name</div>
+                </div>
+
+                <button id="finalDeleteBtn" class="danger-btn">YES, DELETE MY RECORD</button>
+                <button class="back-btn" onclick="closeDeleteModals()">NO, KEEP IT</button>
+            </div>
+        </div>
+
+        <div id="hiddenAdminModal" class="modal-overlay">
+            <div class="modal-content" id="adminAuthBox">
+                <span style="position:absolute; right:15px; top:10px; cursor:pointer; color:#64748b; font-size:24px;" onclick="closeHiddenAdmin()">&times;</span>
+                <h2>ADMIN SECURE ACCESS</h2>
+                <input type="password" id="secretPin" placeholder="•••••" maxlength="5" inputmode="numeric">
+                <button class="admin-action-btn" onclick="verifySecretPin()">UNLOCK SECURE PORTAL</button>
+                <p id="pinError" style="color:var(--danger); font-size:12px; font-weight:bold; margin-top:15px; display:none;">ACCESS DENIED</p>
+            </div>
+            
+            <div class="modal-content" id="adminUploadBox" style="display:none; text-align:left;">
+                <span style="position:absolute; right:15px; top:10px; cursor:pointer; color:#64748b; font-size:24px;" onclick="closeHiddenAdmin()">&times;</span>
+                <h2 style="border-bottom: 1px solid #334155; padding-bottom: 10px;">📄/🖼️ UPLOAD PARIPATRA</h2>
+                <input type="file" id="docFileInput" accept=".pdf, application/pdf, image/jpeg, image/png, image/jpg" style="background: white; color: black; letter-spacing: normal; padding: 10px; border: 2px solid var(--info); width: 100%; border-radius: 8px;">
+                <button id="uploadPdfBtn" class="admin-action-btn" style="background: var(--info); margin-top: 15px;">📤 START UPLOAD</button>
+                <p id="uploadStatusText" style="text-align:center; font-size:13px; font-weight:bold; color:#10b981; margin-top:15px; display:none;"></p>
+            </div>
+        </div>
+
+        <div class="registration-container" id="mainContainer">
+            <div class="header">
+                <h2 id="mainHeaderTitle">RASHTRIYA SVAYAMSEVAK SANGH</h2>
+                <h3 style="color: var(--text-color);">RVMS - REGISTRATION PORTAL</h3>
+                <div id="vargNameDisplay" class="varg-badge">CONNECTING TO SECURE SERVER...</div>
+            </div>
+
+            <div id="closedBanner" class="closed-banner"><h3>REGISTRATION CLOSED</h3><p style="font-weight: 800; color: #475569;">THE ADMINISTRATOR HAS DISABLED NEW REGISTRATIONS FOR THIS SESSION.</p></div>
+
+            <div id="roleSelection" class="role-section" style="display: none;">
+                <h4>SELECT REGISTRATION CATEGORY:</h4>
+                <div class="role-buttons">
+                    <button type="button" class="role-btn" data-role="Shiksharthi">SHIKSHARTHI</button>
+                    <button type="button" class="role-btn" data-role="Shikshak">SHIKSHAK</button>
+                    <button type="button" class="role-btn" data-role="Prabandhak">PRABANDHAK</button>
+                </div>
+            </div>
+
+            <div id="formWrapper" class="split-layout" style="display: none;">
+                <div class="scanner-section">
+                    <div class="scanner-header-wrapper">
+                        <span style="color:var(--text-color); font-weight:900; letter-spacing:1px; font-size: 15px;">BIOMETRIC KYC</span>
+                        <span style="color:var(--info); cursor:pointer; font-size: 12px; font-weight: 900; text-decoration: underline;" onclick="openGuidelinesModal()">NEED HELP?</span>
+                    </div>
+                    
+                    <div class="video-container"><video id="liveVideo" autoplay muted playsinline></video><canvas id="capturedCanvas"></canvas><div id="scanOverlay" class="scan-overlay"><div id="faceGuide" class="face-guide"></div></div></div>
+                    <button type="button" id="startCameraBtn" class="scan-btn">INITIALIZE CAMERA</button>
+                    <button type="button" id="captureBtn" class="capture-btn">📸 START VERIFICATION</button>
+                    <div id="scanStatus" class="status-text">CAMERA STANDBY</div>
+                </div>
+
+                <div class="form-section">
+                    <div id="dynamicFormTitle" class="active-form-title">REGISTRATION FORM</div>
+                    <form id="registrationForm">
+                        <input type="hidden" id="selectedRole" name="role">
+                        <div class="form-group"><label>FULL NAME *</label><input type="text" id="fullName" required></div>
+                        <div id="dynamicFieldsContainer" class="form-row" style="display: none;"><div class="form-group" id="vishayContainer" style="display: none;"><label>VISHAY (SUBJECT) *</label><input type="text" id="vishay"></div><div class="form-group" id="prabandhakContainer" style="display: none;"><label>PRABANDHAK TYPE *</label><select id="prabandhakType"><option value="">SELECT TYPE</option><option value="Purn Samay">PURN SAMAY</option><option value="Apurn Samay">APURN SAMAY</option></select></div></div>
+                        <div class="form-row"><div class="form-group half-width"><label>MOBILE NUMBER *</label><input type="tel" id="mobile" pattern="\d{10}" maxlength="10" placeholder="10 DIGITS" required></div><div class="form-group half-width"><label>DATE OF BIRTH *</label><input type="date" id="dob" required></div></div>
+                        <div class="form-group"><label>FULL ADDRESS *</label><textarea id="address" rows="2" required></textarea></div>
+                        <div class="form-row"><div class="form-group half-width"><label>VASTI *</label><select id="vasti" required><option value="">LOADING...</option></select></div><div class="form-group half-width"><label>SHAKHA *</label><select id="shakha" required><option value="">LOADING...</option></select></div></div>
+                        <div class="form-row"><div class="form-group third-width"><label>BLOOD GROUP</label><select id="bloodGroup" required><option value="">SELECT</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="O+">O+</option><option value="O-">O-</option><option value="AB+">AB+</option><option value="AB-">AB-</option></select></div><div class="form-group third-width"><label>GANVESH STATUS</label><select id="ganvesh"><option value="Purna">PURNA</option><option value="Apurna">APURNA</option></select></div><div class="form-group third-width"><label>VADHYA (INST.)</label><input type="text" id="vadhya" placeholder="BANSURI"></div></div>
+                        <button type="button" class="submit-btn" id="previewBtn" disabled>REVIEW & VERIFY DETAILS</button>
+                        <button type="button" id="backBtn" class="back-btn">CHANGE REGISTRATION ROLE</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="previewContainer">
+                <div class="preview-header"><h2>REGISTRATION PREVIEW</h2><p style="font-size:13px; color:#64748b; font-weight:800;">PLEASE VERIFY YOUR DETAILS BEFORE FINAL SUBMISSION</p></div>
+                <div class="preview-grid"><div class="preview-photo"><img id="prevPhoto" src=""><div style="margin-top:15px; font-size:14px; color:#10b981; font-weight:900; background: #ecfdf5; padding: 10px; border-radius: 8px; border: 1px solid #a7f3d0;">✅ LIVENESS VERIFIED</div></div><div class="preview-details"><table id="prevTable"></table></div></div>
+                <div class="preview-actions"><button type="button" id="editFormBtn" class="back-btn" style="flex:1;">✏️ EDIT DETAILS</button><button type="button" id="finalSubmitBtn" class="submit-btn" style="flex:2; background:#10b981; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);">✅ CONFIRM & FINAL SUBMIT</button></div>
+            </div>
+        </div>
+
+        <div id="paripatraBox" class="paripatra-box">
+            <h3>OFFICIAL CAMP PARIPATRA</h3>
+            <p>Read the official invitation, guidelines, and circular for the upcoming session.</p>
+            <div id="visualPreview"></div>
+            <a href="#" id="paripatraLink" target="_blank" class="paripatra-btn">📄 OPEN FULL DOCUMENT</a>
+        </div>
+        
+        <div class="delete-trigger-container">
+            <button id="openDeleteModalBtn" class="delete-trigger-btn" onclick="openDeleteSearchModal()">🗑️ CANCEL / DELETE MY REGISTRATION</button>
+        </div>
+
+    </div>
+
+    <div class="footer">RVMS ENTERPRISE EDITION • DEVELOPED BY ABHI WEB SOLUTION</div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, where, getDocs, serverTimestamp, getDoc, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDuowER-A6xNZ9PRB4y0DiOvv7FOgiJWfI",
+            authDomain: "rashtriya-svayamsevak-sangh.firebaseapp.com",
+            projectId: "rashtriya-svayamsevak-sangh",
+            storageBucket: "rashtriya-svayamsevak-sangh.firebasestorage.app",
+            messagingSenderId: "29288670181",
+            appId: "1:29288670181:web:180a90c2b4e6a8205a050c"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app); 
+
+        const modal = document.getElementById('popupModal'); const modalTitle = document.getElementById('modalTitle'); const modalMessage = document.getElementById('modalMessage'); const previewBtn = document.getElementById('previewBtn'); const video = document.getElementById('liveVideo'); const canvas = document.getElementById('capturedCanvas'); const scanOverlay = document.getElementById('scanOverlay'); const faceGuide = document.getElementById('faceGuide'); const startCameraBtn = document.getElementById('startCameraBtn'); const captureBtn = document.getElementById('captureBtn'); const statusText = document.getElementById('scanStatus');
+        
+        let streamRef = null; let finalPhotoBase64 = null; let finalFaceDescriptor = null; let currentActiveSession = ""; let isLivenessChecking = false; let livenessTimeout;
+        let globalParipatraUrl = null; let globalParipatraType = null;
+        
+        let userToDeleteDocId = null; let userToDeleteData = null;
+
+        // HELPER: Base64 to Blob conversion for fast, scalable uploading to Firebase Storage
+        function dataURLtoBlob(dataurl) {
+            var arr = dataurl.split(','), mime = arr.match(/:(.*?);/),
+                bstr = atob(arr), n = bstr.length, u8arr = new Uint8Array(n);
+            while(n--){ u8arr[n] = bstr.charCodeAt(n); }
+            return new Blob([u8arr], {type:mime});
+        }
+
+        /* ==========================================
+           📖 GUIDELINES MODAL LOGIC
+           ========================================== */
+        window.openGuidelinesModal = function() {
+            document.getElementById('popupModal').style.display = 'none'; 
+            document.getElementById('guidelinesModal').style.display = 'flex';
+        }
+        window.closeGuidelinesModal = function() {
+            document.getElementById('guidelinesModal').style.display = 'none';
+        }
+
+        /* ==========================================
+           🗑️ DELETE REGISTRATION LOGIC
+           ========================================== */
+        window.openDeleteSearchModal = function() {
+            document.getElementById('deleteSearchModal').style.display = 'flex';
+            document.getElementById('delRegNo').value = ""; document.getElementById('delBirthYear').value = "";
+            document.getElementById('delName').value = ""; document.getElementById('delMobile').value = ""; document.getElementById('delDob').value = "";
+        }
+        window.closeDeleteModals = function() {
+            document.getElementById('deleteSearchModal').style.display = 'none';
+            document.getElementById('confirmDeleteModal').style.display = 'none';
+        }
+        window.switchDeleteTab = function(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.delete-form-section').forEach(sec => sec.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        document.getElementById('searchDeleteBtn').addEventListener('click', async () => {
+            const activeTab = document.querySelector('.delete-form-section.active').id;
+            const btn = document.getElementById('searchDeleteBtn');
+            btn.innerText = "🔍 SEARCHING..."; btn.disabled = true;
+
+            try {
+                let q; let clientSideMatch = false; let fetchedDoc = null;
+                if (activeTab === 'regNoTab') {
+                    const regNo = document.getElementById('delRegNo').value.trim(); const bYear = document.getElementById('delBirthYear').value.trim();
+                    if(!regNo || !bYear) { showPopup("ERROR", "Please enter Registration No and Birth Year.", false); btn.innerText = "🔍 SEARCH DATABASE"; btn.disabled = false; return; }
+                    q = query(collection(db, "registrations"), where("registrationId", "==", regNo));
+                    const querySnapshot = await getDocs(q);
+                    querySnapshot.forEach((docSnap) => { const data = docSnap.data(); if (data.dob && data.dob.startsWith(bYear)) { fetchedDoc = { id: docSnap.id, data: data }; clientSideMatch = true; } });
+                } else {
+                    const name = document.getElementById('delName').value.trim().toLowerCase(); const mobile = document.getElementById('delMobile').value.trim(); const dob = document.getElementById('delDob').value;
+                    if(!name || !mobile || !dob) { showPopup("ERROR", "Please fill all details to search.", false); btn.innerText = "🔍 SEARCH DATABASE"; btn.disabled = false; return; }
+                    q = query(collection(db, "registrations"), where("mobile", "==", mobile), where("dob", "==", dob));
+                    const querySnapshot = await getDocs(q);
+                    querySnapshot.forEach((docSnap) => { const data = docSnap.data(); if (data.fullName && data.fullName.toLowerCase() === name) { fetchedDoc = { id: docSnap.id, data: data }; clientSideMatch = true; } });
+                }
+
+                if (clientSideMatch && fetchedDoc) {
+                    userToDeleteDocId = fetchedDoc.id; userToDeleteData = fetchedDoc.data;
+                    document.getElementById('delConfirmPhoto').src = userToDeleteData.photoData || "https://placehold.co/100x100?text=No+Photo";
+                    document.getElementById('delConfirmName').innerText = userToDeleteData.fullName;
+                    document.getElementById('delConfirmRegNo').innerText = "ID: " + userToDeleteData.registrationId;
+                    document.getElementById('delConfirmRole').innerText = "ROLE: " + userToDeleteData.role;
+                    document.getElementById('delConfirmLocation').innerText = "SHAKHA: " + userToDeleteData.shakha;
+                    document.getElementById('deleteSearchModal').style.display = 'none'; document.getElementById('confirmDeleteModal').style.display = 'flex';
+                } else { showPopup("NOT FOUND", "No registration found with these details. Please check your inputs.", false); }
+            } catch (error) { showPopup("ERROR", "Failed to search database. Try again.", false); }
+            btn.innerText = "🔍 SEARCH DATABASE"; btn.disabled = false;
+        });
+
+        document.getElementById('finalDeleteBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('finalDeleteBtn'); btn.innerText = "DELETING..."; btn.disabled = true;
+            try {
+                const deletedData = { ...userToDeleteData, deletedAt: serverTimestamp(), deletedReason: "User Self-Deleted" };
+                await addDoc(collection(db, "deleted_users"), deletedData);
+                await deleteDoc(doc(db, "registrations", userToDeleteDocId));
+                closeDeleteModals(); showPopup("DELETED SUCCESSFULLY", "Your registration has been permanently removed.", true);
+                userToDeleteDocId = null; userToDeleteData = null;
+            } catch (error) { showPopup("ERROR", "Failed to delete record. Please try again later.", false); }
+            btn.innerText = "YES, DELETE MY RECORD"; btn.disabled = false;
+        });
+
+        /* ==========================================
+           ADMIN UPLOAD LOGIC
+           ========================================== */
+        let clickCount = 0; let clickTimer;
+        document.getElementById('mainHeaderTitle').addEventListener('click', () => {
+            clickCount++; clearTimeout(clickTimer);
+            if (clickCount >= 5) {
+                clickCount = 0; document.getElementById('hiddenAdminModal').style.display = 'flex';
+                document.getElementById('adminAuthBox').style.display = 'block'; document.getElementById('adminUploadBox').style.display = 'none'; document.getElementById('secretPin').value = "";
+            }
+            clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
+        });
+
+        window.closeHiddenAdmin = function() { document.getElementById('hiddenAdminModal').style.display = 'none'; }
+        window.verifySecretPin = function() {
+            const pin = document.getElementById('secretPin').value;
+            if (pin === "12345") { document.getElementById('adminAuthBox').style.display = 'none'; document.getElementById('adminUploadBox').style.display = 'block'; } 
+            else { document.getElementById('pinError').style.display = 'block'; }
+        }
+
+        document.getElementById('uploadPdfBtn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('docFileInput'); const file = fileInput.files; const statusText = document.getElementById('uploadStatusText');
+            if (!file) { alert("Please select a file first."); return; }
+            const fileName = file.name.toLowerCase(); const ext = fileName.split('.').pop(); const validExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+            if (!validExtensions.includes(ext)) { alert("Only PDF, JPG, JPEG, and PNG files are allowed."); return; }
+
+            const btn = document.getElementById('uploadPdfBtn'); btn.innerText = "UPLOADING..."; btn.disabled = true;
+            statusText.style.display = 'block'; statusText.innerText = "Uploading: 0%"; statusText.style.color = "#f59e0b";
+
+            try {
+                const storageRef = ref(storage, `public_assets/varg_paripatra_${Date.now()}.${ext}`);
+                const uploadTask = uploadBytesResumable(storageRef, file);
+                uploadTask.on('state_changed', 
+                    (snapshot) => { const progress = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100); statusText.innerText = `Uploading: ${progress}%`; },
+                    (error) => { statusText.innerText = "Upload failed!"; statusText.style.color = "#ef4444"; btn.innerText = "📤 START UPLOAD"; btn.disabled = false; alert("Error: " + error.message); },
+                    async () => {
+                        statusText.innerText = "Processing link..."; const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                        await setDoc(doc(db, "admin_settings", "main_config"), { paripatraUrl: downloadURL, paripatraType: ext }, { merge: true });
+                        statusText.innerText = "✅ Upload Successful!"; statusText.style.color = "#10b981"; btn.innerText = "📤 UPLOAD NEW"; btn.disabled = false;
+                        globalParipatraUrl = downloadURL; globalParipatraType = ext;
+                        setTimeout(() => { closeHiddenAdmin(); updateParipatraUI(); }, 1000);
+                    }
+                );
+            } catch (error) { alert("Critical error occurred."); btn.innerText = "📤 START UPLOAD"; btn.disabled = false; }
+        });
+
+        function updateParipatraUI() {
+            if(!globalParipatraUrl) return;
+            document.getElementById('paripatraBox').style.display = 'block'; document.getElementById('paripatraLink').href = globalParipatraUrl;
+            const visualPreview = document.getElementById('visualPreview'); visualPreview.style.display = 'block';
+            if(globalParipatraType === 'pdf') { document.getElementById('paripatraLink').innerHTML = "📄 OPEN PDF IN FULLSCREEN"; visualPreview.innerHTML = `<iframe src="${globalParipatraUrl}" style="width: 100%; height: 400px; border: 2px solid #e2e8f0; border-radius: 8px;"></iframe>`; } 
+            else { document.getElementById('paripatraLink').innerHTML = "🖼️ OPEN FULL IMAGE"; visualPreview.innerHTML = `<img src="${globalParipatraUrl}" style="max-width: 100%; max-height: 500px; border-radius: 8px; border: 2px solid #e2e8f0; object-fit: contain;">`; }
+        }
+
+        function getEuclideanDistance(pt1, pt2) { return Math.sqrt(Math.pow(pt1.x - pt2.x, 2) + Math.pow(pt1.y - pt2.y, 2)); }
+        function calculateEAR(eyePoints) {
+            const v1 = getEuclideanDistance(eyePoints, eyePoints); const v2 = getEuclideanDistance(eyePoints, eyePoints); const h = getEuclideanDistance(eyePoints, eyePoints); return (v1 + v2) / (2.0 * h);
+        }
+
+        async function fetchSystemConfig() {
+            try {
+                const docSnap = await getDoc(doc(db, "admin_settings", "main_config"));
+                if (docSnap.exists()) {
+                    const config = docSnap.data(); currentActiveSession = config.vargName || "SESSION";
+                    if (config.isFormActive === false) { document.getElementById('vargNameDisplay').innerText = "TARSALI NAGAR - " + currentActiveSession + " (CLOSED)"; document.getElementById('vargNameDisplay').style.color = "var(--danger)"; document.getElementById('vargNameDisplay').style.borderColor = "var(--danger)"; document.getElementById('closedBanner').style.display = 'block'; document.getElementById('roleSelection').style.display = 'none'; return; }
+                    document.getElementById('vargNameDisplay').innerText = "TARSALI NAGAR - " + currentActiveSession; document.getElementById('roleSelection').style.display = 'block';
+                    const populateSelect = (id, list) => { const el = document.getElementById(id); el.innerHTML = `<option value="">SELECT ${id.toUpperCase()}</option>`; if(list && list.length > 0) list.forEach(v => el.innerHTML += `<option value="${v}">${v}</option>`); };
+                    populateSelect('vasti', config.vastiList); populateSelect('shakha', config.shakhaList);
+                    if(config.paripatraUrl) { globalParipatraUrl = config.paripatraUrl; globalParipatraType = config.paripatraType || 'pdf'; updateParipatraUI(); }
+                }
+            } catch (error) { document.getElementById('vargNameDisplay').innerText = "NETWORK ERROR..."; }
+        }
+        fetchSystemConfig();
+
+        document.querySelectorAll('.role-btn').forEach(button => {
+            button.addEventListener('click', async function() {
+                const role = this.getAttribute('data-role'); document.getElementById('selectedRole').value = role; document.getElementById('dynamicFormTitle').innerText = `${role.toUpperCase()} REGISTRATION FORM`;
+                document.getElementById('dynamicFieldsContainer').style.display = 'none'; document.getElementById('vishayContainer').style.display = 'none'; document.getElementById('prabandhakContainer').style.display = 'none'; document.getElementById('vishay').required = false; document.getElementById('prabandhakType').required = false;
+                if (role === 'Shikshak') { document.getElementById('dynamicFieldsContainer').style.display = 'flex'; document.getElementById('vishayContainer').style.display = 'block'; document.getElementById('vishay').required = true; } else if (role === 'Prabandhak') { document.getElementById('dynamicFieldsContainer').style.display = 'flex'; document.getElementById('prabandhakContainer').style.display = 'block'; document.getElementById('prabandhakType').required = true; }
+                document.getElementById('roleSelection').style.display = 'none'; document.getElementById('formWrapper').style.display = 'flex'; 
+                statusText.innerText = "LOADING AI KYC ENGINE..."; statusText.style.color = "var(--primary-color)";
+                try {
+                    const modelPath = 'https://justadudewhohacks.github.io/face-api.js/models';
+                    await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath); await faceapi.nets.faceLandmark68Net.loadFromUri(modelPath); await faceapi.nets.faceExpressionNet.loadFromUri(modelPath); await faceapi.nets.faceRecognitionNet.loadFromUri(modelPath);
+                    statusText.innerText = "ENGINE READY. CLICK INITIALIZE CAMERA."; statusText.style.color = "#10b981";
+                } catch(e) { statusText.innerText = "AI MODULE FAILED TO LOAD."; statusText.style.color = "#ef4444"; }
+            });
+        });
+
+        startCameraBtn.addEventListener('click', async () => {
+            canvas.style.display = 'none'; video.style.display = 'block'; finalPhotoBase64 = null; finalFaceDescriptor = null; previewBtn.disabled = true;
+            try { streamRef = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }); video.srcObject = streamRef; startCameraBtn.style.display = 'none'; captureBtn.style.display = 'block'; statusText.className = "status-text"; statusText.innerText = "LOOK AT CAMERA & CLICK 'START VERIFICATION'"; statusText.style.color = "#334155"; } catch (err) { showPopup("CAMERA ERROR", "CAMERA ACCESS REQUIRED FOR BIOMETRICS. Please check guidelines.", false); }
+        });
+
+        captureBtn.addEventListener('click', () => { captureBtn.style.display = 'none'; scanOverlay.style.display = 'block'; faceGuide.classList.remove('active'); isLivenessChecking = true; statusText.innerText = "ALIGN FACE IN THE OVAL..."; statusText.className = "status-text action-alert"; livenessTimeout = setTimeout(() => { if (isLivenessChecking) { isLivenessChecking = false; handleLivenessFailure("VERIFICATION TIMEOUT: PLEASE TRY AGAIN."); } }, 15000); runLivenessLoop(); });
+
+        async function runLivenessLoop() {
+            if (!isLivenessChecking) return;
+            const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceExpressions().withFaceDescriptor();
+            if (detection) {
+                const boxWidth = detection.detection.box.width; const score = detection.detection.score;
+                if(score < 0.70) { faceGuide.classList.remove('active'); statusText.innerText = "IMAGE UNCLEAR. ADJUST LIGHTING."; }
+                else if (boxWidth < 120) { faceGuide.classList.remove('active'); statusText.innerText = "MOVE CLOSER TO THE CAMERA..."; } 
+                else {
+                    faceGuide.classList.add('active'); const leftEye = detection.landmarks.getLeftEye(); const rightEye = detection.landmarks.getRightEye(); const avgEAR = (calculateEAR(leftEye) + calculateEAR(rightEye)) / 2;
+                    if (avgEAR < 0.25) { statusText.innerText = "PLEASE KEEP YOUR EYES WIDE OPEN!"; }
+                    else {
+                        statusText.innerText = "PLEASE SMILE TO VERIFY 😊";
+                        if (detection.expressions.happy > 0.8) {
+                            isLivenessChecking = false; clearTimeout(livenessTimeout);
+                            statusText.className = "status-text"; statusText.innerText = "LIVENESS PROVEN. CHECKING DB FOR DUPLICATES..."; statusText.style.color = "#d97706";
+                            
+                            canvas.width = video.videoWidth; canvas.height = video.videoHeight; 
+                            const ctx = canvas.getContext('2d'); ctx.translate(canvas.width, 0); ctx.scale(-1, 1); 
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            finalPhotoBase64 = canvas.toDataURL('image/jpeg', 0.8); 
+                            finalFaceDescriptor = Array.from(detection.descriptor); 
+
+                            if(streamRef) { streamRef.getTracks().forEach(track => track.stop()); video.srcObject = null; }
+                            video.style.display = 'none'; canvas.style.display = 'block'; scanOverlay.style.display = 'none';
+
+                            try {
+                                const sessionQuery = query(collection(db, "registrations"), where("vargName", "==", currentActiveSession)); const sessionSnap = await getDocs(sessionQuery);
+                                let isDuplicate = false; const currentArray = new Float32Array(detection.descriptor);
+                                sessionSnap.forEach(docSnap => { const data = docSnap.data(); if(data.faceDescriptor) { const savedArray = new Float32Array(data.faceDescriptor); const distance = faceapi.euclideanDistance(savedArray, currentArray); if(distance < 0.55) { isDuplicate = true; } } });
+                                if(isDuplicate) { handleLivenessFailure("FRAUD ALERT: THIS FACE IS ALREADY REGISTERED IN THIS SESSION!"); return; }
+                                
+                                statusText.innerText = "BIOMETRIC SECURED & UNIQUE! ✅"; statusText.style.color = "#10b981"; previewBtn.disabled = false; startCameraBtn.style.display = 'block'; startCameraBtn.innerText = "RE-TAKE PHOTO"; 
+                            } catch(error) { handleLivenessFailure("DATABASE ERROR WHILE CHECKING DUPLICATES."); }
+                            return; 
+                        }
+                    }
+                }
+            } else { faceGuide.classList.remove('active'); statusText.innerText = "FACE NOT DETECTED. PLEASE ALIGN IN FRAME."; }
+            if (isLivenessChecking) setTimeout(runLivenessLoop, 150);
+        }
+
+        function handleLivenessFailure(errorMessage) {
+            scanOverlay.style.display = 'none'; statusText.className = "status-text"; statusText.innerText = "VERIFICATION FAILED."; statusText.style.color = "var(--danger)"; 
+            showPopup("SECURITY REJECTED", errorMessage + "<br><br>Please read the guidelines to scan correctly.", false);
+            startCameraBtn.style.display = 'block'; startCameraBtn.innerText = "RE-TAKE PHOTO"; if(streamRef) { streamRef.getTracks().forEach(track => track.stop()); video.srcObject = null; streamRef = null; }
+        }
+
+        document.getElementById('previewBtn').addEventListener('click', () => {
+            if(!document.getElementById('registrationForm').checkValidity()) { 
+                document.getElementById('registrationForm').reportValidity(); 
+                showPopup("INCOMPLETE FORM", "Please fill out all mandatory fields correctly. See guidelines if you need help.", false);
+                return; 
+            }
+            const role = document.getElementById('selectedRole').value; let tableHTML = `<tr><th>ROLE</th><td>${role.toUpperCase()}</td></tr><tr><th>FULL NAME</th><td>${document.getElementById('fullName').value}</td></tr><tr><th>MOBILE NO.</th><td>${document.getElementById('mobile').value}</td></tr><tr><th>DOB</th><td>${document.getElementById('dob').value}</td></tr><tr><th>LOCATION</th><td>Shakha: ${document.getElementById('shakha').value} | Vasti: ${document.getElementById('vasti').value}</td></tr><tr><th>ADDRESS</th><td>${document.getElementById('address').value}</td></tr><tr><th>DETAILS</th><td>Blood: ${document.getElementById('bloodGroup').value} | Ganvesh: ${document.getElementById('ganvesh').value}</td></tr>`;
+            if(role === 'Shikshak') tableHTML += `<tr><th>VISHAY</th><td style="color:var(--primary-color)">${document.getElementById('vishay').value}</td></tr>`; if(role === 'Prabandhak') tableHTML += `<tr><th>TYPE</th><td style="color:var(--primary-color)">${document.getElementById('prabandhakType').value}</td></tr>`; if(document.getElementById('vadhya').value) tableHTML += `<tr><th>VADHYA</th><td>${document.getElementById('vadhya').value}</td></tr>`;
+            document.getElementById('prevTable').innerHTML = tableHTML; document.getElementById('prevPhoto').src = finalPhotoBase64; document.getElementById('formWrapper').style.display = 'none'; document.getElementById('previewContainer').style.display = 'block';
+        });
+
+        document.getElementById('editFormBtn').addEventListener('click', () => { document.getElementById('previewContainer').style.display = 'none'; document.getElementById('formWrapper').style.display = 'flex'; });
+
+        // 🔥 CRASH-PROOF: FIREBASE STORAGE UPLOAD & RACE-CONDITION LOCK 🔥
+        document.getElementById('finalSubmitBtn').addEventListener('click', async function() {
+            const fBtn = document.getElementById('finalSubmitBtn'); 
+            fBtn.innerText = "SECURE CLOUD SYNCING..."; fBtn.disabled = true; 
+            document.getElementById('editFormBtn').disabled = true; 
+            
+            const mobile = document.getElementById('mobile').value;
+            const role = document.getElementById('selectedRole').value; 
+            const regId = `RSS-${role.substring(0,3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+            try {
+                // 1. Race-condition check using Custom Firestore ID (Session + Mobile)
+                const customDocId = `${currentActiveSession}_${mobile}`.replace(/\s+/g, '_');
+                const docRef = doc(db, "registrations", customDocId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    showPopup("DUPLICATE ENTRY", "THIS MOBILE NUMBER IS ALREADY REGISTERED IN THIS SESSION.", false); 
+                    resetFinalBtn(); return; 
+                }
+
+                // 2. Storage Upload: Converts Base64 to Blob and uploads (Saves DB Space/Prevents Crashes)
+                fBtn.innerText = "UPLOADING BIOMETRICS...";
+                let photoUrlToSave = null;
+                
+                if (finalPhotoBase64) {
+                    const imageBlob = dataURLtoBlob(finalPhotoBase64);
+                    const imageRef = ref(storage, `biometrics/${currentActiveSession}/${regId}_${Date.now()}.jpg`);
+                    const uploadSnapshot = await uploadBytesResumable(imageRef, imageBlob);
+                    photoUrlToSave = await getDownloadURL(uploadSnapshot.ref);
+                }
+
+                // 3. Save purely text to Database using setDoc
+                fBtn.innerText = "FINALIZING RECORD...";
+                const payload = { 
+                    registrationId: regId, vargName: currentActiveSession, role: role, 
+                    fullName: document.getElementById('fullName').value, mobile: mobile, dob: document.getElementById('dob').value, 
+                    address: document.getElementById('address').value, vasti: document.getElementById('vasti').value, shakha: document.getElementById('shakha').value, 
+                    bloodGroup: document.getElementById('bloodGroup').value, ganvesh: document.getElementById('ganvesh').value, vadhya: document.getElementById('vadhya').value, 
+                    photoData: photoUrlToSave, // SAVING LIGHTWEIGHT URL INSTEAD OF BASE64
+                    faceDescriptor: finalFaceDescriptor, 
+                    feePaid: 0, feeStatus: "UNPAID", attendance: "ABSENT", timestamp: serverTimestamp() 
+                };
+                
+                if(role === 'Shikshak') payload.vishay = document.getElementById('vishay').value; 
+                if(role === 'Prabandhak') payload.prabandhakType = document.getElementById('prabandhakType').value;
+                
+                await setDoc(docRef, payload); 
+
+                showPopup("REGISTRATION SUCCESSFUL", `YOUR REGISTRATION IS COMPLETE.<br><br>ID: <span class="unique-id-highlight">${regId}</span>`, true);
+                
+                if(globalParipatraUrl) { 
+                    const dynamicPdfBtn = document.getElementById('dynamicViewPdfBtn'); dynamicPdfBtn.style.display = 'inline-block'; dynamicPdfBtn.href = globalParipatraUrl; 
+                    if(globalParipatraType === 'pdf') { dynamicPdfBtn.innerHTML = "📄 VIEW CAMP PARIPATRA (PDF)"; } else { dynamicPdfBtn.innerHTML = "🖼️ VIEW CAMP PARIPATRA (IMAGE)"; } 
+                }
+                
+                document.getElementById('closeModalBtn').onclick = () => { location.reload(); };
+            } catch (error) { 
+                console.error(error);
+                showPopup("ERROR", "NETWORK FAILURE. TRY AGAIN.", false); 
+                resetFinalBtn(); 
+            }
+        });
+
+        function resetFinalBtn() { const fBtn = document.getElementById('finalSubmitBtn'); fBtn.innerText = "✅ CONFIRM & FINAL SUBMIT"; fBtn.disabled = false; document.getElementById('editFormBtn').disabled = false; }
+
+        document.getElementById('backBtn').addEventListener('click', () => { isLivenessChecking = false; clearTimeout(livenessTimeout); document.getElementById('formWrapper').style.display = 'none'; document.getElementById('roleSelection').style.display = 'block'; document.getElementById('registrationForm').reset(); if(streamRef) { streamRef.getTracks().forEach(t => t.stop()); video.srcObject = null; streamRef = null; } scanOverlay.style.display = 'none'; startCameraBtn.style.display = 'block'; captureBtn.style.display = 'none'; startCameraBtn.innerText = "INITIALIZE CAMERA"; statusText.className = "status-text"; statusText.innerText = "CAMERA STANDBY."; statusText.style.color = "#64748b"; previewBtn.disabled = true; canvas.style.display = 'none'; });
+
+        function showPopup(title, message, isSuccess) { 
+            modalTitle.innerText = title; 
+            modalMessage.innerHTML = message; 
+            document.getElementById('animSuccess').style.display = isSuccess ? 'block' : 'none'; 
+            document.getElementById('animError').style.display = isSuccess ? 'none' : 'block'; 
+            
+            if(isSuccess) {
+                modalTitle.style.color = "#10b981"; 
+                document.getElementById('viewGuidelinesBtn').style.display = 'none';
+            } else {
+                modalTitle.style.color = "var(--danger)"; 
+                document.getElementById('viewGuidelinesBtn').style.display = 'inline-block'; 
+            }
+            
+            document.getElementById('popupModal').style.display = 'flex'; 
+        }
+        document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('popupModal').style.display='none');
+    </script>
+</body>
+</html>
